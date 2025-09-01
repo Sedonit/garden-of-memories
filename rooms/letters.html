@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Комната Писем</title>
+  <style>
+    /* ===== Базовые стили ===== */
+    :root {
+      --bg-primary: #ffe5e5; /* Нежно-персиковый */
+      --bg-secondary: #8b5a5a; /* Темно-бордовый */
+      --bg-card: #ffffff;
+      --text-primary: #4a3636;
+      --text-secondary: #6b4e4e;
+      --accent-primary: #ff9a9e;
+      --accent-secondary: #a18cd1;
+      --success: #38a169;
+      --border-radius: 16px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      padding: 20px;
+    }
+
+    .screen h1 {
+      color: var(--accent-primary);
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 25px;
+    }
+
+    /* ===== Мини-игры ===== */
+    .game-section {
+      margin: 30px 0;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-section h2 {
+      color: var(--accent-secondary);
+      margin-bottom: 15px;
+    }
+
+    .game-section p {
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+
+    /* ===== Стили для писем ===== */
+    .letters-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .letter-card {
+      background: linear-gradient(145deg, #fff9f9, #f8f4f4);
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      border: 1px solid rgba(255, 182, 193, 0.3);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--accent-primary);
+      opacity: 0.9;
+    }
+
+    .letter-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      opacity: 1;
+      border-color: var(--accent-secondary);
+    }
+
+    .letter-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--accent-primary);
+    }
+
+    .letter-title {
+      color: var(--accent-primary);
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .letter-preview {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    #letters-counter {
+      font-weight: bold;
+      color: var(--accent-secondary);
+      margin-top: 10px;
+    }
+
+    #encouragement-message {
+      font-style: italic;
+      color: var(--accent-primary);
+      margin-top: 10px;
+      min-height: 1.5em;
+    }
+
+    /* ===== Модальное окно ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border-radius: var(--border-radius);
+      padding: 30px;
+      max-width: 80%;
+      max-height: 90%;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #e91e63;
+      background: none;
+      border: none;
+    }
+
+    .close-modal:hover {
+      color: #d32f2f;
+    }
+
+    .modal-title {
+      color: #e91e63;
+      margin-bottom: 15px;
+    }
+
+    .modal-text {
+      margin-bottom: 20px;
+      line-height: 1.6;
+      text-align: left;
+      white-space: pre-wrap; /* Сохраняет переносы строк и пробелы */
+    }
+
+    /* ===== Кнопки ===== */
+    .primary-btn, .secondary-btn, .hint-btn {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .primary-btn:hover, .secondary-btn:hover, .hint-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-primary);
+    }
+
+    .secondary-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .button-group {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    /* ===== Стили для третьего этапа ===== */
+    .word-display {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent-secondary);
+      margin: 20px 0;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      border: 2px dashed var(--accent-primary);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .word-input-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .word-input-container input {
+      padding: 12px;
+      font-size: 1rem;
+      border-radius: 15px;
+      border: 2px solid #ffd700;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      background: rgba(255, 255, 255, 0.9);
+      transition: var(--transition);
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .word-input-container input:focus {
+      outline: none;
+      border-color: var(--accent-secondary);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .word-hint {
+        background: rgba(255, 182, 193, 0.1);
+        border: 1px solid #ff9a9e;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 20px 0;
+        color: #ff9a9e;
+        font-style: italic;
+        text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      .screen h1 {
+        font-size: 1.7rem;
+      }
+      .game-section {
+        padding: 20px;
+      }
+      .letters-container {
+        grid-template-columns: 1fr;
+      }
+      .letter-card {
+        padding: 15px;
+      }
+      .letter-icon {
+        font-size: 1.8rem;
+      }
+      .letter-title {
+        font-size: 1rem;
+      }
+      .modal-content {
+        max-width: 95%;
+        max-height: 95%;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="screen">
+      <h1>💌 Комната Писем</h1>
+      <p class="subtitle">Еще словушки почитать...<br>Что бы не заскучала ❤</p>
+
+      <!-- Игра 1: Сбор писем -->
+      <div class="game-section">
+        <h2>📬 Сбор Писем</h2>
+        <p>Почитай письма, чтобы пройти дальше родная</p>
+        <div class="letters-container" id="letters-container">
+          <!-- Письма будут добавляться сюда -->
+        </div>
+        <p id="letters-counter">Писем собрано: 0/3</p>
+        <p id="encouragement-message"></p>
+        <button id="next-game1" class="hidden primary-btn" onclick="showGame2()">В путь!</button>
+      </div>
+
+      <!-- Игра 2: Чтение письма -->
+      <div id="game2" class="game-section hidden">
+        <h2>📖 Словушки...</h2>
+        <p>Обязательно читаем!</p>
+        <div class="letter-content" id="letter-content" style="text-align: left; margin: 20px 0; padding: 15px; background: rgba(255, 255, 255, 0.7); border-radius: 10px; border-left: 4px solid var(--accent-primary);">
+          <!-- Здесь будет отображаться содержимое письма -->
+        </div>
+        <button class="primary-btn" onclick="showGame3()">И дальше в путь!</button>
+      </div>
+
+      <!-- Игра 3: Слово из письма -->
+      <div id="game3" class="game-section hidden">
+        <h2>🧩 Невозможная загадка!</h2>
+        <p>Хвалилку еще помнишь?</p>
+        <div class="word-display" id="word-display">
+            <!-- Здесь будет отображаться слово -->
+        </div>
+        <div class="word-input-container">
+            <input type="text" id="word-answer" placeholder="Твой ответ...">
+        </div>
+        <button class="primary-btn" onclick="checkWordAnswer()">Проверить ответик</button>
+        <p id="word-result" class="hidden"></p>
+        <button id="next-game3" class="hidden primary-btn" onclick="completeLetters()">Идем дальше!</button>
+        <div id="word-hint" class="word-hint hidden">
+            <p><strong>Подсказка:</strong> Ну ты и умничка конечно...</p>
+        </div>
+        <button class="hint-btn" onclick="showWordHint()">Подсказка</button>
+      </div>
+
+      <div class="button-group">
+        <button class="secondary-btn" onclick="goBack()">
+          ← Пойдем обратно
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно для просмотра письма -->
+  <div id="detail-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal()">&times;</span>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-text" id="modal-text"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Игровая логика =====
+
+    // Игра 1: Сбор писем
+    let collectedLetters = 0;
+    const totalLetters = 3;
+    let letterShowInterval;
+    let currentLetterIndex = 0;
+    const letterShowDelay = 2000; // 2 секунды между показами
+    const letterVisibleTime = 1000; // 1 секунда видимости
+
+    // Письма (примеры)
+    const letters = [
+      {
+        icon: "💌",
+        title: "Просто о простом",
+        preview: "Знаешь о чем можно думать?...",
+        fullText: `Не знаю Лиз о чем можно думать. О тебе только. Сейчас сижу, пишу все это и понимаю что хоть я сильно и устаю это все делать, но мне все равно хочется отдать тебе все свои силы, ради того что бы радовать тебя своими словами, вниманием и просто милыми вещами. Мне нравиться это делать именно для тебя, только для тебя. Хоть даже порой могу и вывести тебя из себя, что ты потом обижаешься на меня, но я знаю что ты любишь меня. Не за то что я такой вредный или капризный, а за то что всегда стараюсь быть с тобой, понять тебя, найти способ помириться и засыпать под хороший конец, а не ссоры. 
+        Целую ❤`
+      },
+      {
+        icon: "📝",
+        title: "Что то о тебе",
+        preview: "Милашка и красавица, что сказать...",
+        fullText: `Честно как девушка, как женщина ты очень красивая. Мне все равно как для других, но для меня ты самая красивая любимая девочка, которую я люблю со всех уголков. И не только красота мне нравится в тебе, надеюсь ты знаешь это. Те слова о том что я бы тебя обнял в первую очередь нежели другие вещи делал (Это для Светы, если ты ей дашь почитать, то это секрет), то это правда Лиз, серьозно. Просто нравиться с тобой быть каждую минуту, секунду в твоей жизни, разговаривать, даже когда уже нет сил. Поэтому и говорю что если хочешь позвонить посреди ночи, то позвони. Разделю с тобой время и не только время, можно просто сон. Все вместе Лиз
+        Обнимаю ❤`
+      },
+      {
+        icon: "💭",
+        title: "И последние разговорчики",
+        preview: "Вообще со всего выше сказанного...",
+        fullText: `Я хочу сказать что сильно люблю тебя, и сильно переживаю за наши ссоры, как сейчас... Это по поводу инцидента с твичем, когда ты подумала про общий чат. Я правда сейчас очень сильно переживаю за наши отношения в этот момент, что ты подумаешь что я предал тебя и на этом все у нас закончится. Правда люблю тебя. Я эти слова не просто так пишу каждый день и переживаю за твое здоровье и просто за твое состояние. Я не буду тем, кто будет переживать это ради какой либо выгоды, я не для этого тебя терплю и ты меня. Мне просто ты нравишься такой какой ты есть. Даже если у тебя и есть минусы как и у меня, я все равно хочу тебе говорить что люблю тебя, даже если если ты будешь меня бесить, а я тебя. Надеюсь что у нас получится достигнуть того о чем мы мечтаем, надеюсь спустя время у нас не стухнет та самая особенность, которая была у нас тогда и сейчас. Я люблю тебя, люблю когда ты злишься, посылаешь меня, просто любишь, больше чем кого либо за всю свою жизнь Лиз. Я никого так не любил как тебя и никто мне не нужен кроме тебя. Ты мною движешь, ты меня успокаиваешь и ты мое все. Я рад что мы снова начали общатся и у тебя получилось снова найти со мной общий язык, даже когда я тебя чуть ли не прямо оскорблял. Ты особенная, и я бы хотел совместисть наши руки вместе, что бы почуствовать какая ты настоящая, какая ты еще милее в жизни, чем на фотографиях, видео, в мыслях. 
+        люблю... ❤`
+      }
+    ];
+
+    function startLetterGame() {
+      const container = document.getElementById('letters-container');
+      container.innerHTML = '';
+      collectedLetters = 0;
+      currentLetterIndex = 0;
+      document.getElementById('letters-counter').textContent = `Писем собрано: ${collectedLetters}/${totalLetters}`;
+      document.getElementById('encouragement-message').textContent = '';
+      document.getElementById('next-game1').classList.add('hidden');
+
+      // Очищаем предыдущий интервал
+      if (letterShowInterval) {
+        clearInterval(letterShowInterval);
+      }
+
+      // Создаем 3 письма
+      for (let i = 0; i < totalLetters; i++) {
+        const letterCard = document.createElement('div');
+        letterCard.className = 'letter-card';
+        letterCard.dataset.index = i;
+        letterCard.innerHTML = `
+          <div class="letter-icon">${letters[i].icon}</div>
+          <h3 class="letter-title">${letters[i].title}</h3>
+          <p class="letter-preview">${letters[i].preview}</p>
+        `;
+        letterCard.onclick = function() { collectLetter(this, i); };
+        container.appendChild(letterCard);
+      }
+
+      // Начинаем циклический показ писем
+      showLetterCyclic();
+      letterShowInterval = setInterval(showLetterCyclic, letterShowDelay);
+    }
+
+    function showLetterCyclic() {
+      const letterCards = document.querySelectorAll('.letter-card');
+
+      // Скрываем предыдущее письмо, если оно не собрано
+      const prevLetterIndex = (currentLetterIndex - 1 + totalLetters) % totalLetters;
+      const prevLetterCard = letterCards[prevLetterIndex];
+      if (prevLetterCard && !prevLetterCard.classList.contains('collected')) {
+        setTimeout(() => {
+          if (!prevLetterCard.classList.contains('collected')) {
+            prevLetterCard.style.opacity = '0.5';
+            setTimeout(() => {
+              if (!prevLetterCard.classList.contains('collected')) {
+                prevLetterCard.style.opacity = '1';
+              }
+            }, 1000);
+          }
+        }, letterVisibleTime);
+      }
+
+      // Показываем текущее письмо, если оно еще не собрано
+      const currentLetterCard = letterCards[currentLetterIndex];
+      if (currentLetterCard && !currentLetterCard.classList.contains('collected')) {
+        currentLetterCard.style.opacity = '1';
+        currentLetterCard.style.transform = 'scale(1.1)';
+        
+        // Планируем скрытие этой письма
+        setTimeout(() => {
+          if (!currentLetterCard.classList.contains('collected')) {
+            currentLetterCard.style.opacity = '0.5';
+            currentLetterCard.style.transform = 'scale(1)';
+            setTimeout(() => {
+              if (!currentLetterCard.classList.contains('collected')) {
+                currentLetterCard.style.opacity = '1';
+                currentLetterCard.style.transform = 'scale(1)';
+              }
+            }, 1000);
+          }
+        }, letterVisibleTime);
+      }
+
+      // Переходим к следующему письму
+      currentLetterIndex = (currentLetterIndex + 1) % totalLetters;
+    }
+
+    function collectLetter(letterCard, letterIndex) {
+      if (letterCard.classList.contains('collected')) return; // Уже собрано
+
+      letterCard.classList.add('collected');
+      collectedLetters++;
+      document.getElementById('letters-counter').textContent = `Писем собрано: ${collectedLetters}/${totalLetters}`;
+
+      // Подбадривания
+      const messages = [
+        "❤ Ты умничка!",
+        "❤ Лучшая!",
+        "❤ Горжусь тобой!"
+      ];
+      if (collectedLetters <= messages.length) {
+        document.getElementById('encouragement-message').innerHTML = messages[collectedLetters - 1];
+      }
+
+      if (collectedLetters === totalLetters) {
+        clearInterval(letterShowInterval);
+        document.getElementById('next-game1').classList.remove('hidden');
+      }
+
+      // Открываем письмо при сборе
+      openLetter(letterIndex);
+    }
+
+    function openLetter(letterIndex) {
+      document.getElementById('modal-title').textContent = letters[letterIndex].title;
+      document.getElementById('modal-text').textContent = letters[letterIndex].fullText;
+      document.getElementById('detail-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('detail-modal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+
+    function showGame2() {
+      // Останавливаем показ писем при переходе
+      if (letterShowInterval) {
+        clearInterval(letterShowInterval);
+      }
+      document.querySelector('.game-section').style.display = 'none';
+      document.getElementById('game2').classList.remove('hidden');
+      
+      // Отображаем текст
+      // Текст, который вы хотите показать
+      const predefinedText = `Прочитала все? Ну еще почитай немного, почему бы и нет ведь, правильно? Нравится что то писать для тебя в целом. Вот наступил новый денек, я пишу все тот же код для тебя вместе со всеми словушками и знаешь что? Я тебя все так же сильно люблю и обожаю! Просто так, с ничего, просто что бы знала всегда об этом. Я обо всем на свете и не расскажу конечно, я особо и не рассказываю что то, только слушаю как ты бесишься на все подряд и ты такая милая в такие моменты что хочется твои щечки зажмякать прям. Вот такие вот скромности, вот такие вот желаения. Честно когда уже пишу очередное письмо мне просто хочется подольше тебя задержать своими водными словами, лишь бы читала и читала и знала что я хоть уже и говорю одно и то же, но мне приятно все это делать для тебя и говорить что ты всегда для меня милая и добрая девочка. Пойдем дальше по уровню родная? ❤`;
+      
+      document.getElementById('letter-content').textContent = predefinedText;
+    }
+
+    function showGame3() {
+      document.getElementById('game2').style.display = 'none';
+      document.getElementById('game3').classList.remove('hidden');
+      startWordGame(); // Начинаем игру со словом
+    }
+
+    // ===== Функции для игры 3: Слово из письма =====
+    const secretWord = "умничка"; // Слово для угадывания
+    let wordHintUsed = false;
+    let wordAttempts = 0;
+
+    function startWordGame() {
+      // Сбрасываем состояние игры
+      document.getElementById('word-answer').value = '';
+      document.getElementById('word-result').classList.add('hidden');
+      document.getElementById('next-game3').classList.add('hidden');
+      document.getElementById('word-hint').classList.add('hidden');
+      wordHintUsed = false;
+      wordAttempts = 0;
+
+      // Отображаем слово (можно скрыть или показать часть)
+      document.getElementById('word-display').textContent = "Слово: _ _ _ _ _ _ _";
+    }
+
+    function showWordHint() {
+      if (!wordHintUsed) {
+        document.getElementById('word-hint').classList.remove('hidden');
+        wordHintUsed = true;
+      } else {
+        alert("Ты уже тыкала сюда родная, все..");
+      }
+    }
+    
+    function checkWordAnswer() {
+      const userAnswer = document.getElementById('word-answer').value.toLowerCase().trim();
+      const resultElement = document.getElementById('word-result');
+
+      if (userAnswer === secretWord) {
+        resultElement.innerHTML = "✅ Умничка, все помнишь!<br> Горжусь!!";
+        resultElement.style.color = "#38a169";
+        document.getElementById('next-game3').classList.remove('hidden');
+      } else {
+        wordAttempts++;
+        if (wordAttempts >= 3) {
+          // ДОБАВЛЕНА ВОЗМОЖНОСТЬ ПОКАЗА ПРАВИЛЬНОГО ОТВЕТА
+          resultElement.innerHTML = `❌ Не получилось Лизаветка... Правильный ответик:<br><div class="correct-answers">${secretWord}</div>Пропобуй ввести правильно и нажать "проверить ответы" еще раз любимая`;
+          resultElement.style.color = "#e53e3e";
+           // После показа правильных ответов, можно разрешить продолжить
+          document.getElementById('next-game3').classList.remove('hidden');
+        } else {
+          resultElement.innerHTML = "❌ Попробуй еще раз родная...<br>💡 Там есть подсказки вдруг чего!";
+          resultElement.style.color = "#e53e3e";
+        }
+      }
+      resultElement.classList.remove('hidden');
+    }
+
+    function completeLetters() {
+      // Сохраняем прогресс
+      alert('Спасибо что прочитала и поучаствовала в этих интересностях. Люблю!');
+      goBack();
+    }
+
+    // ===== Навигация =====
+    function goBack() {
+      window.location.href = '../lobby.html';
+    }
+
+    // ===== Инициализация =====
+    document.addEventListener('DOMContentLoaded', function () {
+      startLetterGame();
+    });
+  </script>
+</body>
+</html>

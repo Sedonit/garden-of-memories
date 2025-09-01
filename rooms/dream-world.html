@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мир Снов</title>
+  <style>
+    /* ===== Темная тема для Мира Снов ===== */
+    :root {
+      --bg-primary: #0f0c29;
+      --bg-secondary: #302b63;
+      --bg-card: #1a1a2e;
+      --text-primary: #e6e6ff;
+      --text-secondary: #a0a0cc;
+      --accent-primary: #ff7eb9;
+      --accent-secondary: #70e0ff;
+      --border-radius: 16px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      --transition: all 0.4s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Georgia', serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      width: 100%;
+      background: rgba(26, 26, 46, 0.9);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(5px);
+    }
+
+    h1 {
+      color: var(--accent-secondary);
+      margin-bottom: 10px;
+      font-size: 2.2rem;
+      text-shadow: 0 0 10px rgba(112, 224, 255, 0.3);
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+
+    .dream-section {
+      background: rgba(15, 15, 45, 0.6);
+      border-radius: var(--border-radius);
+      padding: 25px;
+      margin: 20px 0;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    h2 {
+      color: var(--accent-primary);
+      margin-bottom: 20px;
+      font-size: 1.6rem;
+    }
+
+    .dream-text {
+      margin-bottom: 25px;
+      line-height: 1.7;
+      font-size: 1.1rem;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .choice-btn {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: var(--accent-secondary);
+      border: 2px solid var(--accent-secondary);
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .choice-btn:hover {
+      background: rgba(112, 224, 255, 0.2);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(112, 224, 255, 0.4);
+    }
+
+    .back-btn {
+      background: transparent;
+      color: var(--accent-secondary);
+      border: 2px solid var(--accent-secondary);
+      margin-top: 20px;
+    }
+
+    .back-btn:hover {
+      background: var(--accent-secondary);
+      color: var(--bg-primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+      }
+      .choice-btn {
+        padding: 12px 15px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌙 Мир Снов</h1>
+    <p class="subtitle">Следуй чутью<br>Погрузись в сон, Лизаветка ❤</p>
+
+    <div class="dream-section">
+      <h2>  Маленький сон</h2>
+      <p class="dream-text">Ты как то оказалась в пустыне и видишь какие то силуэты и две тропы перед тобой:</p>
+      
+      <div class="choices">
+        <button class="choice-btn" onclick="choosePath('toBoy')">Одна ведёт к мальчику</button>
+        <button class="choice-btn" onclick="choosePath('toFlower')">Другая ведёт к какому-то цветку</button>
+      </div>
+    </div>
+
+    <button class="choice-btn back-btn" onclick="goBack()">← Пойдем обратно Димка</button>
+  </div>
+
+  <script>
+    // ===== Игровая логика =====
+    let currentPath = [];
+    let gameState = 'start';
+
+    function choosePath(path) {
+      currentPath.push(path);
+      
+      if (path === 'toBoy') {
+        showBoyPath();
+      } else if (path === 'toFlower') {
+        showFlowerPath();
+      }
+    }
+
+    // ===== Путь к мальчику =====
+    function showBoyPath() {
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>🌌 Какие то люди в пустыне?</h2>
+        <p class="dream-text">Ты идешь по тропинке и видишь какой-то самолет и двух людей возле него. Один из них похож на мальчика, а другой на мужчину?</p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="chooseBoyOption('approach')">Подойти поближе</button>
+          <button class="choice-btn" onclick="chooseBoyOption('passBy')">Нет, это мираж, не может так быть...</button>
+        </div>
+      `;
+    }
+
+    function chooseBoyOption(option) {
+      if (option === 'passBy') {
+        showEnding('loss');
+        return;
+      }
+      
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>🎨 Рисунок...</h2>
+        <p class="dream-text">Ты подходишь ближе и слышишь диалог о каких то рисунках. Ты подошла все ближе и уведела маленького мальчика и мужчину, похожего на пилота. Мальчик подошел к тебе и протянул рисунок и спросил:</p>
+        <p class="dream-text">Что ты видишь?</p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="chooseDrawing('snake')">Наверное змею, которая сьела слона...?</button>
+          <button class="choice-btn" onclick="chooseDrawing('hat')">Наверное это шляпа...</button>
+        </div>
+      `;
+    }
+
+    function chooseDrawing(drawing) {
+      if (drawing === 'snake') {
+        document.querySelector('.dream-section').innerHTML = `
+          <h2>🌟 Улыбка и грусть мальчика</h2>
+          <p class="dream-text">Мальчик улыбается, он видит, что ты понимаешь суть его рисунков. Спустя некоторое время ты узнаешь что он путешествует по мирам и бросил ради этого единственный цветок. Шипастую розу. Он держал на нее обиду за то что она плохо к нему относилась, не понимала его и он решил покинуть свою планету, путешествуя по нашей земле и нашел пилота, и тебя. Он скучает по цветку, но не знает что делать, не знает как быть...
+            Вскоре пилот закончил чинить свой самолет и говорит что будет улетать. Полетишь ли ты с ним?</p>
+          
+          <div class="choices">
+            <button class="choice-btn" onclick="chooseBoyEnd('goWith')">Давай может наведаем твой цветочек?</button>
+            <button class="choice-btn" onclick="chooseBoyEnd('flyAway')">Промолчав просто послушать пилота и улететь</button>
+          </div>
+        `;
+      } else {
+        showEnding('misunderstanding');
+      }
+    }
+
+    function chooseBoyEnd(end) {
+      if (end === 'goWith') {
+        showEnding('reunion');
+      } else {
+        showEnding('farewell');
+      }
+    }
+
+    // ===== Путь к цветку =====
+    function showFlowerPath() {
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>🌸 Какой-то цветок накрытый полотенцем...</h2>
+        <p class="dream-text"> Ты видишь как виднеется какой то цветок с стеклянной колбы и накрытым полотенцем. Что сделаешь дальше? </p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="chooseFlowerOption('look')">Уберу полотенце и колбу</button>
+          <button class="choice-btn" onclick="chooseFlowerOption('goFurther')">Может так и нужно? Пойду лучше дальше...</button>
+        </div>
+      `;
+    }
+
+    function chooseFlowerOption(option) {
+      if (option === 'goFurther') {
+        showEnding('loss');
+        return;
+      }
+      
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>🌹 Роза в пустыне?...</h2>
+        <p class="dream-text">Ты убираешь полотенце, открываешь колбу и видишь шипастую розу. Твоему удивлению нет предела. Откуда здесь может быть роза... Что же сделаешь дальше? <p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="chooseRoseAction('findWater')">Лучше пойти найти ей водички...</button>
+          <button class="choice-btn" onclick="chooseRoseAction('stay')">Посидеть рядом с цветком, может что то прийзодет?</button>
+        </div>
+      `;
+    }
+
+    function chooseRoseAction(action) {
+      if (action === 'findWater') {
+        document.querySelector('.dream-section').innerHTML = `
+          <h2>🌙 Ночь в пустыне...</h2>
+          <p class="dream-text">Ты идешь все дальше и дальше по пустыне и начинает темнеть. Может стоит передохнуть?</p>
+          
+          <div class="choices">
+            <button class="choice-btn" onclick="chooseNightAction('lightFire')">Да, лучше передохну. Вот укрытие рядом</button>
+            <button class="choice-btn" onclick="chooseNightAction('keepGoing')">Нет, нужно идти дальше, нельзя отдыхать...</button>
+          </div>
+        `;
+      } else {
+        document.querySelector('.dream-section').innerHTML = `
+          <h2>💬 Прости?...</h2>
+          <p class="dream-text">Через несколько часов цветок обращает на тебя внимание и говорит "Прости". В своих мыслях ты думаешь: Почему прости?.. Я что то не так сделала?.. И почему цветок заговорил..</p>
+          
+          <div class="choices">
+            <button class="choice-btn" onclick="chooseForgiveness('askWhy')">За что прости?..</button>
+            <button class="choice-btn" onclick="chooseForgiveness('staySilent')">Посидеть еще немного, может скажет что то еще?..</button>
+          </div>
+        `;
+      }
+    }
+
+    function chooseNightAction(action) {
+      if (action === 'keepGoing') {
+        // Новый путь: усталость
+        document.querySelector('.dream-section').innerHTML = `
+          <h2> Тяжелый путь..</h2>
+          <p class="dream-text">Ты идёшь и идёшь, но тело начинает отказывать. Ты чувствуешь, как силы покидают тебя и нужно с этим что то делать..</p>
+          <p class="dream-text">Что сделаешь?</p>
+          
+          <div class="choices">
+            <button class="choice-btn" onclick="chooseExhaustion('continue')">Нет, нужно идти, нужно..</button>
+            <button class="choice-btn" onclick="chooseExhaustion('rest')">Нет, надо найти укрытие. Не могу так больше..</button>
+          </div>
+        `;
+      } else {
+        // Старый путь: костер
+        document.querySelector('.dream-section').innerHTML = `
+          <h2>💧 Я нашла!</h2>
+          <p class="dream-text">Наступает следующий день и ты идешь все дальше и дальше надеясь на лучшее и находишь воду! Ты быстро зачерпнула воду в емкость и побежала к цветочку.</p>
+          <p class="dream-text">Ты прибежела к цветку и налила вокруг него воду. Земля быстро впитала в себя всю воду и она словно ожила.</p>
+          <p class="dream-text">Пока ты сидишь и смотришь на цветочек в далеке появляются два силуэта, которые бежат к тебе</p>
+          
+          <div class="choices">
+            <button class="choice-btn" onclick="showEnding('salvation')">А дальше то что???</button>
+          </div>
+        `;
+      }
+    }
+
+    function chooseExhaustion(choice) {
+      if (choice === 'rest') {
+        // Отдых -> находим воду -> Финал 6
+        document.querySelector('.dream-section').innerHTML = `
+          <h2>💧 Нашла!</h2>
+          <p class="dream-text">Ты решаешь отдохнуть. После сна ты чувствуешь себя бодрее и идешь дальше в путь. По дороге ты замечаешь воду!</p>
+          <p class="dream-text">Ты набираешь воду в емкость и бежишь всеми силами обратно к цветочку. Ты подошла к нему и налила вокруг растеяния водичку и немного воды на лепестки. Роза быстро впитала в себя всю воду и ожила.</p>
+          <p class="dream-text">Цветочек выравнялся и ожил, и сказал тебе спасибо..</p>
+          <p class="dream-text">Смотря на цветок ты замечаешь в далеке два силуэта, которые бегут к тебе на встречу.</p>
+          
+          <div class="choices">
+            <button class="choice-btn" onclick="showEnding('salvation')">А дальше что???</button>
+          </div>
+        `;
+      } else {
+        // Продолжить -> изнеможение -> Финал 1
+        showEnding('sacrifice');
+      }
+    }
+
+    function chooseForgiveness(choice) {
+      // Оба варианта ведут к одному и тому же продолжению
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>Прости что прогнала...</h2>
+        <p class="dream-text">Через несколько минут молчания цветок говорит: "Прости, что я прогнала тебя...". Ты подняла свои глаза на цветок, и с грустью посмотрела на нее и слушала что она говорит дальше..</p>
+        <p class="dream-text">Ты узнаешь что дело в мальчике, который ухаживал за ней, приглядывал, а она лишь злила его своими новыми заданиями, не сказав спасибо. Она рассказала что это мальчик пошел в путешествие, к чему то новому, к чему он всегда хотел..</p>
+        <p class="dream-text">Послушав историю розы ты решила пойти поискать мальчика и попробовать вернуть его обратно к ней..</p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="showSearchPath()">Пойдем по тропинке..</button>
+        </div>
+      `;
+    }
+
+    function showSearchPath() {
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>🏜️ Поиски в Пустыне</h2>
+        <p class="dream-text">Ты все идешь и идешь по этой бесконечной пустыне и вскоре все начинает темнеть. Что же делать..</p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="chooseSearchNight('lightFire')">Думаю нужно найти укрытие и попробовать отдохнуть..</button>
+          <button class="choice-btn" onclick="chooseSearchNight('keepGoing')">Пройдусь еще немного..</button>
+        </div>
+      `;
+    }
+
+    function chooseSearchNight(choice) {
+      if (choice === 'keepGoing') {
+        showEnding('sacrifice');
+        return;
+      }
+      
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>🌅 Раннее Утро</h2>
+        <p class="dream-text">Наступило ранее утро. Солнце еще не вышло и ты решила пойти дальше в путь. По пути ты увидела силуэт какого-то самолета и еще два еле заметных силуэта, похожие на человеческий</p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="chooseMeeting('approach')">Подойду ближе</button>
+          <button class="choice-btn" onclick="chooseMeeting('passBy')">Нет, мне кажется, нужно идти дальше</button>
+        </div>
+      `;
+    }
+
+    function chooseMeeting(meeting) {
+      if (meeting === 'passBy') {
+        showEnding('loss');
+        return;
+      }
+      
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>👨‍✈️ Встреча</h2>
+        <p class="dream-text">Ты подошла поближе к силуэтам и увидела настоящий самолет, небольшой, для полей, но самолет. Дальше ты увидела еще мальчика и мужчину, похожего на пилота, который пытается починить свой самолет. Посмотрев на мальчика ты увидела странную одежду на нем, словно он тот самый забавный путешественник которого ты ищешь. Он подошел ближе и он был в точь в точь как описывала его роза</p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="chooseMeetingOption('persuade')">Слушай, я хотела передать тебе, что по тебе скучают, тебя хотят видеть..</button>
+          <button class="choice-btn" onclick="chooseMeetingOption('stay')">Посидеть рядом с ними и отдохнуть</button>
+        </div>
+      `;
+    }
+
+    function chooseMeetingOption(option) {
+      if (option === 'stay') {
+        document.querySelector('.dream-section').innerHTML = `
+          <h2>✈️ Решение</h2>
+          <p class="dream-text">Мальчик сразу понял о ком ты заговорила и начал грустить. Спустя немного времени он начал рассказывать все что рассказывала роза тогда. Как он ухаживал за ней, а она лишь показывала свою вредность, свою красоту. Именно поэтому он от нее ушел, именно поэтому он был обижен на розу и сейчас понимает как без нее плохо, что хочет вернутся, но не знает как быть, что делать.. Пилот в это же время извещает что починил самолет и готов отправиться в домой и забрать тебя. Может стоит улететь домой?..</p>
+          
+          <div class="choices">
+            <button class="choice-btn" onclick="chooseFinal('goWith')">Слушай, давай вместе пойдем к твоей розе?</button>
+            <button class="choice-btn" onclick="chooseFinal('flyAway')">Я тебя понимаю и тебе нужно пойти к ней, извиниться, померится.. но мне пора домой..</button>
+          </div>
+        `;
+      } else {
+        showEnding('reunion');
+      }
+    }
+
+    function chooseFinal(choice) {
+      if (choice === 'goWith') {
+        showEnding('reunion');
+      } else {
+        showEnding('farewell');
+      }
+    }
+
+    // ===== Концовки =====
+    function showEnding(ending) {
+      let title, text;
+      
+      switch(ending) {
+        case 'sacrifice':
+          title = '🌅 Самопожертвование';
+          text = 'Не смотря на всю усталость ты все равно шла к своей цели, хотела помочь цветку и возможно и себе. В этом выборе ты умничка в том, что думаешь не только за себя, а и за других. Горжусь тобой.';
+          break;
+          
+        case 'reunion':
+          title = '❤️ Воссоединение';
+          text = 'Ты пошла вместе с мальчиком к цветку. Путь казался не таким долгим и сложным как прежде, а наоборот легким и приятным. С вами вместе пошел и пилот самолета, и вы все пришли к цветку. Мальчик увидел цветок, по которому очень сильно скучал и сел рядом с ней. Сказал ей что скучал по ней и полил ее водичкой. Позже она расцвела возле мальчика и мальчик с шипастой розой словно все как было раньше, словно ничего и не было мальчик сидел рядом с ней и говорил ей комплименты, говорил ей как скучал и как переживал... Позже пилот позвал тебя к себе в самолет. Вы сели и с улыбкой полетели домой и так закончился твой сон. Ты проснулась с радостью в груди, ты умничка';
+          break;
+          
+        case 'loss':
+          title = '🌀 Потеря';
+          text = 'Ты пошла дальше и дальше, думая где может быть этот мальчик, но ты словно ушла в пустоту, в никуда, где ничего не происходит. Где никого нет. Ты потерялась, ты  не нашла того что искала и проснулась не понимая что это был за сон.';
+          break;
+          
+        case 'farewell':
+          title = '👋 Прощание';
+          text = 'Вы собрались в самолет и смотря на мальчика надеясь что он придет к своему цветку и поймет что он ошибался, но этого тебе к сожалению не узнать. Он махал вам ручкой и вы улетели и в скором времени ты проснулась с надеждой в душе..';
+          break;
+          
+        case 'misunderstanding':
+          title = '😞 Непонимание';
+          text = 'Мальчик посмотрел на тебя с недоразумением и особо не разговаривал с тобой. Вскоре пилот починил свой самолет и ты отправилась вместе с ним. Ты села в этот самолет и посмотрела на мальчика, который улыбался пилоту и маша ручкой тебе казалось что это не настоящая его улыбка, словно он прячет свою грусть внутри. Ты помахала ему в ответ и вы улетели. Вскоре ты проснулась с переживанием внутри.';
+          break;
+          
+        case 'salvation':
+          title = '🌟 Спасение и Воссоединение';
+          text = 'Ты смогла найти то что искала и побежала обратно к цветку, дав ей попить водички и прийти в себя. Вскоре ты видишь мальчика, который подошел к ней и потрогал ее шипы. Он улыбнулся что с ней все хорошо с радостными глазами посмотрел на тебя и обнял, сказав спасибо. Сзади мальчика виднелся мужчина. Это был пилот который сидел с мальчиком и решил попробовать найти цветок о котором он говорил. Вскоре вы с улыбкой попрощались с мальчиком и цветком, которому помогли. Ты села в самолет и с улыбкой  посмотрев на счастливого мальчика улетаете домой. Вскоре ты просыпаешься с радостью в груди.';
+          break;
+          
+        default:
+          title = '🌙 Конец Сна';
+          text = 'Ты умничка, я горжусь тобой как никто другой. Даже если и были плохие концовки, ты все равно умничка.';
+      }
+      
+      document.querySelector('.dream-section').innerHTML = `
+        <h2>${title}</h2>
+        <p class="dream-text">${text}</p>
+        
+        <div class="choices">
+          <button class="choice-btn" onclick="restartDream()">Заснуть еще раз</button>
+        </div>
+      `;
+    }
+
+    function restartDream() {
+      location.reload();
+    }
+
+    // ===== Навигация =====
+    function goBack() {
+      window.location.href = '../lobby.html';
+    }
+  </script>
+</body>
+</html>

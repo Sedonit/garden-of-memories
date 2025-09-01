@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Башня Загадок</title>
+  <style>
+    /* ===== Темная тема для Башни Загадок ===== */
+    :root {
+      --bg-primary: #f0e6f6; /* Нежно-лавандовый */
+      --bg-secondary: #a89cc8; /* Сливочно-фиолетовый */
+      --bg-card: #ffffff;
+      --text-primary: #4a365d;
+      --text-secondary: #6c5b7b;
+      --accent-primary: #ff99cc;
+      --accent-secondary: #c3a6ff;
+      --success: #38a169;
+      --danger: #e53e3e;
+      --border-radius: 16px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+      font-family: 'Georgia', serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      padding: 20px;
+    }
+
+    .screen h1 {
+      color: var(--accent-primary);
+      font-size: 2rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .screen h1 img {
+      width: 35px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 25px;
+    }
+
+    /* ===== Мини-игры ===== */
+    .game-section {
+      margin: 30px 0;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-section h2 {
+      color: var(--accent-secondary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-section p {
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+
+    /* ===== Стили для загадок ===== */
+    .riddles-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      margin: 25px 0;
+    }
+
+    .riddle {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .riddle h3 {
+      color: var(--accent-primary);
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .riddle p {
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      font-size: 1em;
+      border: 2px solid var(--accent-primary);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-primary);
+      margin: 10px 0;
+      width: 80%;
+    }
+
+    .hint-btn {
+      background: linear-gradient(135deg, #4a90e2, #5e60ce);
+      color: white;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin: 5px;
+    }
+
+    .hint-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* ===== Результаты ===== */
+    .riddle-result {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .riddle-result.correct {
+      background-color: rgba(56, 161, 105, 0.2);
+      color: var(--success);
+    }
+
+    .riddle-result.incorrect {
+      background-color: rgba(229, 62, 62, 0.2);
+      color: var(--danger);
+    }
+
+    .correct-answers {
+      font-weight: normal;
+      font-style: italic;
+      margin-top: 5px;
+    }
+
+    /* ===== Кнопки ===== */
+    .primary-btn, .secondary-btn, .reset-btn {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .primary-btn:hover, .secondary-btn:hover, .reset-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, #e53e3e, #c53030);
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-primary);
+    }
+
+    .secondary-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .button-group {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      .screen h1 {
+        font-size: 1.7rem;
+      }
+      .game-section {
+        padding: 20px;
+      }
+      input[type="text"] {
+        width: 90%;
+        padding: 10px;
+        font-size: 0.95rem;
+      }
+      h2 {
+        font-size: 1.2rem;
+      }
+      .subtitle {
+        font-size: 0.9rem;
+      }
+      button {
+        width: 100%;
+        margin: 8px 0;
+      }
+      .hint-btn, .reset-btn {
+        width: 100%;
+        margin: 5px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="screen">
+      <h1>🧩 Башня Загадок</h1>
+      <p class="subtitle">обычные загадочки, что бы отвлечься<br>Ты справишься, я верю в тебя ❤</p>
+
+      <!-- Игра 1: Этап 1 -->
+      <div class="game-section">
+        <h2>❓ Этап 1</h2>
+        <p>Ответь на три загадочки что бы дальше пойти любимая</p>
+        <div class="riddles-container" id="riddles-container-1">
+          <!-- Загадки будут добавляться сюда -->
+        </div>
+        <button class="primary-btn" onclick="checkRiddles(1)">Проверить ответики</button>
+        <p id="riddles-result-1" class="hidden"></p>
+        <button id="next-game1" class="hidden primary-btn" onclick="showGame2()">Пойдем дальше ↑</button>
+      </div>
+
+      <!-- Игра 2: Этап 2 -->
+      <div id="game2" class="game-section hidden">
+        <h2>❓ Этап 2</h2>
+        <p>И еще три загадочки для настроения</p>
+        <div class="riddles-container" id="riddles-container-2">
+          <!-- Загадки будут добавляться сюда -->
+        </div>
+        <button class="primary-btn" onclick="checkRiddles(2)">Проверить ответики</button>
+        <p id="riddles-result-2" class="hidden"></p>
+        <button id="next-game2" class="hidden primary-btn" onclick="showGame3()">Еще дальше ↑</button>
+      </div>
+
+      <!-- Игра 3: Этап 3 -->
+      <div id="game3" class="game-section hidden">
+        <h2>❓ Этап 3</h2>
+        <p>И последнее, обещаю!</p>
+        <div class="riddles-container" id="riddles-container-3">
+          <!-- Загадки будут добавляться сюда -->
+        </div>
+        <button class="primary-btn" onclick="checkRiddles(3)">Проверить ответики</button>
+        <p id="riddles-result-3" class="hidden"></p>
+        <button id="next-game3" class="hidden primary-btn" onclick="completePuzzles()">Я смогла!</button>
+      </div>
+
+      <div class="button-group">
+        <button class="secondary-btn" onclick="goBack()">
+          ← Обратно Дим!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Игровая логика =====
+
+    // Загадки (9 штук)
+    const allRiddles = [
+      // Этап 1
+      {
+        question: "Что можно почувствовать, но нельзя увидеть?",
+        answer: "эмоции",
+        hint: "нет слов, одни эмоции милая"
+      },
+      {
+        question: "Что автоматически вызывает колебания сердечного ритма, когда оно находится поблизости??",
+        answer: "я",
+        hint: "Неужели не ты?"
+      },
+      {
+        question: "Так где мы встретились то?",
+        answer: "дискорд",
+        hint: "Дискорд, тг, ютуб? Где мы списались????"
+      },
+      // Этап 2
+      {
+        question: "Что за сериал мы не как не можем посмотреть?",
+        answer: "отбросы",
+        hint: "То засыпаем, то просто планы меняем.. "
+      },
+      {
+        question: "Что самого красивого в тебе, а ну ка??",
+        answer: "губки и глазки",
+        hint: "Губки и..."
+      },
+      {
+        question: "А во мне ты говорила что милого??",
+        answer: "улыбка",
+        hint: "Говорила по чаще что то делать когда меня видела..."
+      },
+      // Этап 3
+      {
+        question: "Как я тебя иногда называю солнышко?",
+        answer: "солнышко",
+        hint: "В вопросе и есть ответ милашка"
+      },
+      {
+        question: "Ты кушала?",
+        answer: "Да",
+        hint: "Если не кушала, то бегом! А ответ должен быть да"
+      },
+      {
+        question: "Чему ровна моя любовь к тебе?",
+        answer: "бесконечность",
+        hint: "Ну ты вообще... бесконечность так то! Все равно умничка"
+      }
+    ];
+
+    // Попытки для каждого этапа
+    let attempts = [0, 0, 0];
+
+    // ===== Функции для игры 1: Этап 1 =====
+    function startRiddlesGame(stage) {
+      const container = document.getElementById(`riddles-container-${stage}`);
+      container.innerHTML = '';
+      attempts[stage - 1] = 0;
+      document.getElementById(`riddles-result-${stage}`).classList.add('hidden');
+      document.getElementById(`next-game${stage}`).classList.add('hidden');
+
+      // Добавляем 3 загадки для текущего этапа
+      for (let i = 0; i < 3; i++) {
+        const riddleIndex = (stage - 1) * 3 + i;
+        const riddle = allRiddles[riddleIndex];
+        
+        const riddleDiv = document.createElement('div');
+        riddleDiv.className = 'riddle';
+        riddleDiv.innerHTML = `
+          <h3>Загадка ${i + 1}</h3>
+          <p>${riddle.question}</p>
+          <input type="text" id="riddle-${stage}-${i}" placeholder="Твой ответ...">
+          <button class="hint-btn" onclick="showHint(${stage}, ${i})">Подсказка</button>
+        `;
+        container.appendChild(riddleDiv);
+      }
+    }
+
+    function showHint(stage, riddleIndex) {
+      const riddle = allRiddles[(stage - 1) * 3 + riddleIndex];
+      alert(riddle.hint);
+    }
+
+    function checkRiddles(stage) {
+      let allCorrect = true;
+      
+      for (let i = 0; i < 3; i++) {
+        const riddleIndex = (stage - 1) * 3 + i;
+        const riddle = allRiddles[riddleIndex];
+        const userAnswer = document.getElementById(`riddle-${stage}-${i}`).value.toLowerCase().trim();
+        
+        if (userAnswer !== riddle.answer.toLowerCase()) {
+          allCorrect = false;
+        }
+      }
+      
+      const resultElement = document.getElementById(`riddles-result-${stage}`);
+      
+      if (allCorrect) {
+        resultElement.innerHTML = "✅ Умничка! Горжусь!<br>❤ Пойдем дальше родная?";
+        resultElement.className = 'riddle-result correct';
+        document.getElementById(`next-game${stage}`).classList.remove('hidden');
+      } else {
+        attempts[stage - 1]++;
+        if (attempts[stage - 1] >= 3) {
+          // Показ правильных ответов после 3 попыток
+          let correctAnswersHtml = "❌ Не получилось Лизаветка... Правильные ответики:<br><div class='correct-answers'>";
+          for (let i = 0; i < 3; i++) {
+            const riddleIndex = (stage - 1) * 3 + i;
+            const riddle = allRiddles[riddleIndex];
+            correctAnswersHtml += `${i + 1}. ${riddle.answer}<br>`;
+          }
+          correctAnswersHtml += "</div>Введи их правильно и нажми \"Проверить ответы\" еще раз любимая";
+          resultElement.innerHTML = correctAnswersHtml;
+          resultElement.className = 'riddle-result incorrect';
+          // После показа правильных ответов, можно разрешить продолжить
+          document.getElementById(`next-game${stage}`).classList.remove('hidden');
+        } else {
+          resultElement.innerHTML = `❌ Попробуй ещё раз...<br>Попыток: ${attempts[stage - 1]}/3`;
+          resultElement.className = 'riddle-result incorrect';
+        }
+      }
+      resultElement.classList.remove('hidden');
+    }
+
+    function showGame2() {
+      document.querySelector('.game-section').style.display = 'none';
+      document.getElementById('game2').classList.remove('hidden');
+      startRiddlesGame(2);
+    }
+
+    function showGame3() {
+      document.getElementById('game2').style.display = 'none';
+      document.getElementById('game3').classList.remove('hidden');
+      startRiddlesGame(3);
+    }
+
+    function completePuzzles() {
+      alert('Ну ты и умничка, такая умная!\n❤ Даже если ты и пропустила все ответы ты лучшая Лиз');
+      // completeRoom('puzzles');
+      // addToInventory('🗝️ Ключ Загадок');
+      goBack();
+    }
+
+    // ===== Навигация =====
+    function goBack() {
+      window.location.href = '../lobby.html';
+    }
+
+    // ===== Инициализация =====
+    document.addEventListener('DOMContentLoaded', function () {
+      startRiddlesGame(1);
+    });
+  </script>
+</body>
+</html>

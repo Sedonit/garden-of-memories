@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Что-то для Лизаветки</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #9d76e4, #6a5acd);
+      font-family: 'Georgia', serif;
+      color: #4a365d;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-size: cover;
+      background-position: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 25px;
+      box-shadow: 0 10px 30px rgba(255, 153, 204, 0.2);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .star-icon {
+      width: 40px;
+      height: 40px;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      background: #ff69b4;
+      filter: drop-shadow(0 0 5px #ff69b4);
+      animation: pulse 2s infinite alternate;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 2;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+    h1 {
+      color: #d35400;
+      font-size: 2.2rem;
+      margin-bottom: 15px;
+      line-height: 1.3;
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      color: #8e44ad;
+      font-style: italic;
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+    .text {
+      color: #6c5b7b;
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 30px;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #ff99cc, #ff69b4);
+      color: white;
+      padding: 14px 35px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+    }
+    .primary-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(255, 105, 180, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="star-icon"></div>
+    <h1>Что-то для Лизаветки...</h1>
+    <p class="subtitle">То самое небольшое, что я пытался сделать для тебя</p>
+    <div class="text">
+      <p>Это не просто сайт, который я сделал просто так, это мой способ сказать:</p>
+      <p><strong>Я скучаю по тебе, Лиз.</strong></p>
+      <p>Даже когда мы рядом, мне хочется быть ближе, всегда.</p>
+      <p>Пусть для тебя это будет так же запоминающимся, как для меня, когда я делал этот сайт и сталкивался с кучами ошибок 😅</p>
+    </div>
+    <button class="primary-btn" onclick="window.location.href='lobby.html'">Начать приключение</button>
+  </div>
+</body>
+</html>

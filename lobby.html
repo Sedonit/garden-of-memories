@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Главная менюшка</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #e0d9f6, #a684e0);
+      font-family: 'Georgia', serif;
+      color: #4a365d;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-size: cover;
+      background-position: center;
+      animation: gradientShift 8s ease infinite alternate;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    .container {
+      max-width: 700px;
+      margin: 20px;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 30px;
+      box-shadow: 0 15px 30px rgba(255, 153, 204, 0.2);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('assets/images/heart-bg.jpg') no-repeat center center;
+      background-size: cover;
+      opacity: 0.05;
+      z-index: 1;
+    }
+    .screen {
+      padding: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .screen h1 {
+      color: #8e44ad;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .screen h1 img {
+      width: 30px;
+    }
+    .subtitle {
+      color: #6c5b7b;
+      font-style: italic;
+      margin-bottom: 30px;
+    }
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .room-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #ff99cc;
+      border-radius: 20px;
+      padding: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(255, 153, 204, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .room-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(255, 153, 204, 0.3);
+      border-color: #ff69b4;
+    }
+    .room-icon {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      margin-bottom: 15px;
+      filter: drop-shadow(0 0 5px #ff69b4);
+      border-radius: 10px;
+    }
+    .room-card h3 {
+      color: #8e44ad;
+      margin: 10px 0;
+      font-size: 1.1rem;
+      line-height: 1.3;
+    }
+    .room-card p {
+      color: #6c5b7b;
+      font-style: italic;
+      font-size: 0.9rem;
+      margin: 10px 0;
+      text-align: center;
+    }
+    .room-card::after {
+      content: '❤';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1rem;
+      color: #ff69b4;
+      opacity: 0.5;
+      animation: pulse 2s infinite alternate;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+    .button-group {
+      margin-top: 20px;
+    }
+    .secondary-btn {
+      background: transparent;
+      color: #8e44ad;
+      padding: 12px 30px;
+      border: 2px solid #8e44ad;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .secondary-btn:hover {
+      background: #8e44ad;
+      color: white;
+    }
+    @media (max-width: 768px) {
+      .rooms-grid {
+        grid-template-columns: 1fr;
+      }
+      .room-card {
+        padding: 20px;
+      }
+      .room-icon {
+        width: 80px;
+        height: 80px;
+      }
+      .room-card h3 {
+        font-size: 1rem;
+      }
+      .room-card p {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="screen">
+      <h1><img src="assets/images/castle.png" alt="🏰"> Главная менюшка</h1>
+      <p class="subtitle">Куда путь будешь держать, милая?</p>
+      <div class="rooms-grid">
+        <!-- Игровая площадка -->
+        <div class="room-card" onclick="window.location.href='rooms/games.html'">
+          <img src="assets/images/gamepad.jpg" alt="Игровая площадка" class="room-icon">
+          <h3>Игровая площадочка</h3>
+          <p>Что то вроде как и тогда, только новое!</p>
+        </div>
+
+        <!-- Галерея воспоминаний -->
+        <div class="room-card" onclick="window.location.href='rooms/gallery.html'">
+          <img src="assets/images/gallery.jpg" alt="Галерея" class="room-icon">
+          <h3>Галерея Воспоминушек</h3>
+          <p>Ну... посмотришь, почитаешь???</p>
+        </div>
+
+        <!-- Комната писем -->
+        <div class="room-card" onclick="window.location.href='rooms/letters.html'">
+          <img src="assets/images/letter.jpg" alt="Письмо" class="room-icon">
+          <h3>Комната моих словушек</h3>
+          <p>Ну там что я хотел сказать...</p>
+        </div>
+
+        <!-- Мир снов -->
+        <div class="room-card" onclick="window.location.href='rooms/dream-world.html'">
+          <img src="assets/images/moon.jpg" alt="Мир снов" class="room-icon">
+          <h3>Мир сновидений</h3>
+          <p>Просто бегаешь, выбираешь...</p>
+        </div>
+
+        <!-- Башня загадок -->
+        <div class="room-card" onclick="window.location.href='rooms/puzzles.html'">
+          <img src="assets/images/puzzle.jpg" alt="Загадки" class="room-icon">
+          <h3>Башня для умной Лизаветки</h3>
+          <p>Посмотрим на твои 61 iq в роблоксе</p>
+        </div>
+
+        <!-- Секретная комната -->
+        <div class="room-card" onclick="window.location.href='rooms/secret.html'">
+          <img src="assets/images/key.jpg" alt="Секрет" class="room-icon">
+          <h3>?????</h3>
+          <p>Туда в последнюю очередь!!!</p>
+        </div>
+      </div>
+      <div class="button-group">
+        <button class="secondary-btn" onclick="window.location.href='index.html'">← Вернуться домой</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

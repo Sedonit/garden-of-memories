@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Игровая площадочка</title>
+  <style>
+    :root {
+      --bg-primary: #e0e7f2;
+      --bg-secondary: #a5b4fc;
+      --bg-card: #ffffff;
+      --text-primary: #2d3748;
+      --text-secondary: #64748b;
+      --accent-primary: #a78bfa;
+      --accent-secondary: #60a5fa;
+      --success: #38a169;
+      --danger: #e53e3e;
+      --border-radius: 16px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      padding: 20px;
+    }
+
+    .screen h1 {
+      color: var(--accent-primary);
+      font-size: 2rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .screen h1 img {
+      width: 35px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 25px;
+    }
+
+    /* ===== Мини-игры ===== */
+    .game-section {
+      margin: 30px 0;
+      padding: 25px;
+      background: var(--bg-card);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-section h2 {
+      color: var(--accent-secondary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-section p {
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+
+    /* ===== Стили для звезд ===== */
+    .stars-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+      min-height: 60px;
+    }
+
+    .star {
+      width: 50px;
+      height: 50px;
+      background-color: #ffd700;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: scale(0);
+      /* Убираем transition, так как анимации управляются через классы и keyframes */
+    }
+
+    @keyframes appear {
+      to {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+
+    @keyframes disappear {
+      to {
+        opacity: 0;
+        transform: scale(0);
+      }
+    }
+
+    .star.appear {
+      animation: appear 0.5s forwards;
+    }
+
+    .star.disappear {
+      animation: disappear 0.5s forwards;
+    }
+
+    .star.collected {
+      background: #ff6b6b;
+      transform: scale(1.3);
+      cursor: default;
+      animation: none;
+      opacity: 1;
+    }
+
+    #stars-counter {
+      font-weight: bold;
+      color: var(--accent-secondary);
+      margin-top: 10px;
+    }
+
+    #encouragement-message {
+      font-style: italic;
+      color: var(--accent-primary);
+      margin-top: 10px;
+      min-height: 1.5em;
+    }
+
+    /* ===== Стили для викторины ===== */
+    .question {
+      margin: 20px 0;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .question p {
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      font-size: 1em;
+      border: 2px solid #ffd700;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-primary);
+      margin: 10px 0;
+      width: 80%;
+    }
+
+    /* ===== Стили для Азбуки Морзе ===== */
+    .morse-display {
+      font-size: 1.8em;
+      font-family: 'Courier New', monospace;
+      background: #2c3e50;
+      color: #ecf0f1;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      letter-spacing: 3px;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .morse-input-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .morse-input-container input {
+      padding: 12px;
+      font-size: 1em;
+      border: 2px solid var(--accent-primary);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-primary);
+      width: 200px;
+      text-align: center;
+    }
+
+    .morse-hint {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 10px;
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .morse-hint p {
+      margin: 5px 0;
+      text-align: left;
+    }
+
+    .morse-hint strong {
+      color: var(--accent-primary);
+    }
+
+    /* ===== Результаты ===== */
+    .riddle-result, #quiz-result, #morse-result {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .riddle-result.correct, #quiz-result.correct, #morse-result.correct {
+      background-color: rgba(56, 161, 105, 0.2);
+      color: var(--success);
+    }
+
+    .riddle-result.incorrect, #quiz-result.incorrect, #morse-result.incorrect {
+      background-color: rgba(229, 62, 62, 0.2);
+      color: var(--danger);
+    }
+
+    .correct-answers {
+      font-weight: normal;
+      font-style: italic;
+      margin-top: 5px;
+    }
+
+    /* ===== Кнопки ===== */
+    .primary-btn, .secondary-btn, .hint-btn, .reset-btn {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .primary-btn:hover, .secondary-btn:hover, .hint-btn:hover, .reset-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .hint-btn, .reset-btn {
+      background: linear-gradient(135deg, #4a90e2, #5e60ce);
+      font-size: 0.9rem;
+      padding: 8px 15px;
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, #e53e3e, #c53030);
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-primary);
+    }
+
+    .secondary-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .button-group {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    /* ===== Финальное сообщение ===== */
+    .final-message-games {
+      background: linear-gradient(135deg, #f0f4f8, #e2e8f0);
+      border-left: 5px solid var(--accent-primary);
+      padding: 25px;
+      border-radius: 15px;
+      margin: 25px 0;
+      font-style: italic;
+      color: var(--text-secondary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .final-message-games strong {
+      color: var(--accent-primary);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      .screen h1 {
+        font-size: 1.7rem;
+      }
+      .game-section {
+        padding: 20px;
+      }
+      .star {
+        width: 40px;
+        height: 40px;
+      }
+      input[type="text"], .morse-input-container input {
+        width: 90%;
+        padding: 10px;
+        font-size: 0.95rem;
+      }
+      .morse-display {
+        font-size: 1.6rem;
+      }
+      h2 {
+        font-size: 1.2rem;
+      }
+      .subtitle {
+        font-size: 0.9rem;
+      }
+      button {
+        width: 100%;
+        margin: 8px 0;
+      }
+      .hint-btn, .reset-btn {
+        width: 100%;
+        margin: 5px 0;
+      }
+      .morse-display {
+        font-size: 1.2em;
+        padding: 10px;
+        min-height: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="screen">
+      <h1><img src="../assets/images/star_icon.png" alt="⭐"> Игровая площадочка</h1>
+      <p class="subtitle">Тут три мини игры, которые ты можешь пройти, а можешь и не пройти...</p>
+
+      <!-- Игра 1: Сбор звёздочек -->
+      <div class="game-section">
+        <h2>⭐ Сбор Звёздочек</h2>
+        <p>Найди все 5 звёздочек, чтобы продолжить Лизаветка!</p>
+        <div class="stars-container" id="stars-container">
+          <!-- Звёзды будут добавляться сюда -->
+        </div>
+        <p id="stars-counter">Звёзд собрано: 0/5</p>
+        <p id="encouragement-message"></p>
+        <button id="next-game1" class="hidden primary-btn" onclick="showGame2()">В путь!</button>
+      </div>
+
+      <!-- Игра 2: Викторинка -->
+      <div id="game2" class="game-section hidden">
+        <h2>❓ Викторинка</h2>
+        <p>Ответь на три вопросика</p>
+
+        <div class="question">
+            <p>1. Ты моё что?</p>
+            <input type="text" id="q1" placeholder="Твой ответ...">
+            <button class="hint-btn" onclick="showHint('q1')">Подсказка</button>
+        </div>
+
+        <div class="question">
+            <p>2. За чем Димка говорил будет идти по ночам?</p>
+            <input type="text" id="q2" placeholder="Твой ответ...">
+            <button class="hint-btn" onclick="showHint('q2')">Подсказка</button>
+        </div>
+
+        <div class="question">
+            <p>3. Люблю ли я тебя?</p>
+            <input type="text" id="q3" placeholder="Твой ответ...">
+            <button class="hint-btn" onclick="showHint('q3')">Подсказка</button>
+        </div>
+
+        <button class="primary-btn" onclick="checkQuiz()">Проверить ответики</button>
+        <p id="quiz-result" class="hidden"></p>
+        <button id="next-game2" class="hidden primary-btn" onclick="showGame3()">Продолжить</button>
+        <button id="skip-quiz" class="hidden reset-btn" onclick="skipQuiz()">Пропустить вопросики</button>
+      </div>
+
+      <!-- Игра 3: Азбука Морзе -->
+      <div id="game3" class="game-section hidden">
+        <h2>📻 Старый добрый Морзе</h2>
+        <p>Помоги пожалуйста разгадать шифр</p>
+        <div class="morse-display" id="morse-code">
+            <!-- Здесь будет отображаться код Морзе -->
+        </div>
+        <div class="morse-input-container">
+            <input type="text" id="morse-answer" placeholder="Твой ответ...">
+            <button class="hint-btn" onclick="showMorseHint()">Подсказка</button>
+        </div>
+        <button class="primary-btn" onclick="checkMorseAnswer()">Проверить ответик</button>
+        <p id="morse-result" class="hidden"></p>
+        <button id="next-game3" class="hidden primary-btn" onclick="completeGames()">Завершить</button>
+        <div id="morse-hint" class="morse-hint hidden">
+            <p><strong>Подсказка:</strong> Это слово из 11 букв, что то похожее на слово "любимая".</p>
+            <p>Первая буква: <span id="first-letter"></span></p>
+        </div>
+      </div>
+
+       <!-- Финальное сообщение и кнопка выхода -->
+       <div id="final-section-games" class="hidden">
+        <div class="final-message-games">
+            <p>❤ Ты правда молодчинка что смогла пройти это, горжусь тобой!</p>
+            <p><strong>Люблю тебя, Лизаветка! ❤</strong></p>
+        </div>
+        <div class="button-group">
+            <button class="secondary-btn" onclick="goBackToLobby()">
+                Пойдем обратно
+            </button>
+             <button class="primary-btn" onclick="restartGames()">Еще раз!</button>
+        </div>
+       </div>
+
+      <div class="button-group">
+        <button class="secondary-btn" onclick="goBack()">
+            Пойдем обратно
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Игровая логика =====
+
+    // Игра 1: Сбор звёздочек
+    let collectedStars = 0;
+    const totalStars = 5;
+    let starShowInterval;
+    let currentStarIndex = 0;
+    const starShowDelay = 2000; // 2 секунды между показами
+    const starVisibleTime = 1000; // 1 секунда видимости
+
+    function startStarGame() {
+        console.log("Starting star game...");
+        const container = document.getElementById('stars-container');
+        container.innerHTML = '';
+        collectedStars = 0;
+        currentStarIndex = 0;
+        document.getElementById('stars-counter').textContent = `Звёзд собрано: ${collectedStars}/${totalStars}`;
+        document.getElementById('encouragement-message').textContent = '';
+        document.getElementById('next-game1').classList.add('hidden');
+
+        // Очищаем предыдущий интервал
+        if (starShowInterval) {
+            console.log("Clearing previous interval");
+            clearInterval(starShowInterval);
+        }
+
+        // Создаем 5 звездочек
+        for (let i = 0; i < totalStars; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.dataset.index = i;
+            star.onclick = function () { collectStar(this); };
+            container.appendChild(star);
+        }
+
+        // Начинаем циклический показ звёзд
+        console.log("Starting cyclic star show");
+        showStarCyclic(); // Показать первую звезду сразу
+        starShowInterval = setInterval(showStarCyclic, starShowDelay);
+    }
+
+    function showStarCyclic() {
+        console.log(`Showing star ${currentStarIndex}`);
+        const stars = document.querySelectorAll('.star');
+
+        // Скрываем предыдущую звезду, если она не собрана
+        const prevStarIndex = (currentStarIndex - 1 + totalStars) % totalStars;
+        if (prevStarIndex !== currentStarIndex) { // Не пытаемся скрыть ту же звезду, которую показываем
+            const prevStar = stars[prevStarIndex];
+            console.log(`Hiding previous star ${prevStarIndex}`, prevStar);
+            if (prevStar && !prevStar.classList.contains('collected')) {
+                // Убираем класс появления
+                prevStar.classList.remove('appear');
+                // Добавляем класс исчезновения
+                prevStar.classList.add('disappear');
+                // Через время анимации убираем классы и скрываем
+                setTimeout(() => {
+                    prevStar.classList.remove('disappear');
+                    // prevStar.style.visibility = 'hidden'; // Не используем visibility, анимации работают и так
+                }, 500); // Длительность анимации disappear
+            }
+        }
+
+        // Показываем текущую звезду, если она еще не собрана
+        const currentStar = stars[currentStarIndex];
+        console.log(`Showing current star ${currentStarIndex}`, currentStar);
+        if (currentStar && !currentStar.classList.contains('collected')) {
+            // Убираем классы исчезновения, если они есть
+            currentStar.classList.remove('disappear');
+            // Добавляем класс появления
+            currentStar.classList.add('appear');
+            // currentStar.style.visibility = 'visible'; // Не используем visibility, анимации работают и так
+        }
+
+        // Переходим к следующей звезде
+        currentStarIndex = (currentStarIndex + 1) % totalStars;
+        console.log(`Next star index will be ${currentStarIndex}`);
+    }
+
+    function collectStar(starElement) {
+        console.log("Star clicked", starElement);
+        if (starElement.classList.contains('collected')) {
+            console.log("Star already collected");
+            return; // Уже собрана
+        }
+
+        // Убираем классы анимации
+        starElement.classList.remove('appear', 'disappear');
+        starElement.classList.add('collected');
+        collectedStars++;
+        document.getElementById('stars-counter').textContent = `Звёзд собрано: ${collectedStars}/${totalStars}`;
+
+        // Подбадривания
+        const messages = [
+            "❤ Ты умничка!",
+            "❤ Лучшая!",
+            "❤ Горжусь тобой!",
+            "❤ Я рядом с тобой!",
+            "❤ Ты прошла всё! Молодец!"
+        ];
+        if (collectedStars <= messages.length) {
+            document.getElementById('encouragement-message').innerHTML = messages[collectedStars - 1];
+        }
+
+        if (collectedStars === totalStars) {
+            console.log("All stars collected, stopping interval");
+            clearInterval(starShowInterval);
+            document.getElementById('next-game1').classList.remove('hidden');
+        }
+    }
+
+    function showGame2() {
+        // Останавливаем показ звёзд при переходе
+        if (starShowInterval) {
+            console.log("Stopping star interval on game2 show");
+            clearInterval(starShowInterval);
+        }
+        document.querySelector('.game-section').style.display = 'none';
+        document.getElementById('game2').classList.remove('hidden');
+        // Сброс попыток викторины
+        quizAttempts = 0;
+        document.getElementById('skip-quiz').classList.add('hidden'); // Скрываем кнопку пропуска при новом запуске
+    }
+
+    // ===== Функции для игры 2: Викторинка =====
+    let quizAttempts = 0;
+
+    // Подсказки (из старого кода)
+    const hints = {
+      q1: "То слово, которое тебя сильно затронуло",
+      q2: "Белое снадобье, успокаивающее твой же животик",
+      q3: "Да не да любимая, а лю...???"
+    };
+
+    // Правильные ответы (из старого кода)
+    const correctAnswers = {
+      q1: "успокоительное",
+      q2: "за порошком",
+      q3: "любишь"
+    };
+
+    function showHint(questionId) {
+      alert(hints[questionId]);
+    }
+
+    function checkQuiz() {
+      const answer1 = document.getElementById('q1').value.toLowerCase().trim();
+      const answer2 = document.getElementById('q2').value.toLowerCase().trim();
+      const answer3 = document.getElementById('q3').value.toLowerCase().trim();
+      const resultElement = document.getElementById('quiz-result');
+
+      const isCorrect1 = answer1 === correctAnswers.q1.toLowerCase();
+      const isCorrect2 = answer2 === correctAnswers.q2.toLowerCase();
+      const isCorrect3 = answer3 === correctAnswers.q3.toLowerCase();
+
+      if (isCorrect1 && isCorrect2 && isCorrect3) {
+        resultElement.innerHTML = "✅ Умничка!<br>❤ Димка то за всем следит и ценит!";
+        resultElement.className = 'riddle-result correct';
+        document.getElementById('next-game2').classList.remove('hidden');
+        document.getElementById('skip-quiz').classList.add('hidden'); // Скрываем кнопку пропуска
+      } else {
+        quizAttempts++;
+        if (quizAttempts >= 3) {
+          // Показ правильных ответов после 3 попыток (как в старом коде)
+          resultElement.innerHTML = `❌ Не получилось... Вот правильные ответики:<br><div class="correct-answers">1. ${correctAnswers.q1}<br>2. ${correctAnswers.q2}<br>3. ${correctAnswers.q3}</div>Введи их правильно и нажми "Проверить ответы" еще раз!`;
+          resultElement.className = 'riddle-result incorrect';
+          // После показа правильных ответов, можно разрешить продолжить
+          document.getElementById('next-game2').classList.remove('hidden');
+          document.getElementById('skip-quiz').classList.add('hidden'); // Скрываем кнопку пропуска
+        } else {
+          resultElement.innerHTML = `❌ Не получилось Лизаветка...<br>Попыток: ${quizAttempts}/3`;
+          resultElement.className = 'riddle-result incorrect';
+        }
+      }
+      resultElement.classList.remove('hidden');
+    }
+
+    // Функция для пропуска викторины (из старого кода)
+    function skipQuiz() {
+        document.getElementById('q1').value = correctAnswers.q1;
+        document.getElementById('q2').value = correctAnswers.q2;
+        document.getElementById('q3').value = correctAnswers.q3;
+        document.getElementById('quiz-result').innerHTML = "Ты ввела ответы! Жмякай 'Проверить ответы'";
+        document.getElementById('quiz-result').className = 'riddle-result correct';
+        // document.getElementById('next-game2').classList.remove('hidden'); // Можно сразу продолжить
+    }
+
+    function showGame3() {
+      document.getElementById('game2').style.display = 'none';
+      document.getElementById('game3').classList.remove('hidden');
+      startMorseGame(); // Начинаем игру с азбукой Морзе
+    }
+
+    // ===== Функции для игры 3: Азбука Морзе =====
+    const secretWord = "любименькая"; // Слово для угадывания (из старого кода)
+    let morseHintUsed = false;
+    let morseAttempts = 0;
+
+    // Азбука Морзе (из старого кода)
+    const morseCodeMap = {
+      'а': '.-', 'б': '-...', 'в': '.--', 'г': '--.', 'д': '-..', 'е': '.', 'ё': '.',
+      'ж': '...-', 'з': '--..', 'и': '..', 'й': '.---', 'к': '-.-', 'л': '.-..',
+      'м': '--', 'н': '-.', 'о': '---', 'п': '.--.', 'р': '.-.', 'с': '...', 'т': '-',
+      'у': '..-', 'ф': '..-.', 'х': '....', 'ц': '-.-.', 'ч': '---.', 'ш': '----',
+      'щ': '--.-', 'ъ': '--.--', 'ы': '-.--', 'ь': '-..-', 'э': '..-..', 'ю': '..--',
+      'я': '.-.-', ' ': '/'
+    };
+
+    function startMorseGame() {
+      // Сбрасываем состояние игры
+      document.getElementById('morse-answer').value = '';
+      document.getElementById('morse-result').classList.add('hidden');
+      document.getElementById('next-game3').classList.add('hidden');
+      document.getElementById('morse-hint').classList.add('hidden');
+      morseHintUsed = false;
+      morseAttempts = 0;
+
+      // Генерируем код Морзе для слова "любименькая"
+      const morseCode = secretWord.split('').map(char => morseCodeMap[char]).join(' ');
+      document.getElementById('morse-code').textContent = morseCode;
+
+      // Устанавливаем первую букву для подсказки
+      document.getElementById('first-letter').textContent = secretWord[0];
+    }
+
+    function showMorseHint() {
+      if (!morseHintUsed) {
+        // alert("Подсказка: Это слово из 11 букв, что то похожее на слово \"любимая\".\nПервая буква: " + secretWord[0]);
+        // morseHintUsed = true;
+        // document.getElementById('morse-hint').classList.remove('hidden');
+        // Альтернатива: показывать подсказку внутри страницы, как в старом коде
+        document.getElementById('morse-hint').classList.remove('hidden');
+        morseHintUsed = true;
+      } else {
+        alert("Ты уже тыкала сюда родная, все..");
+      }
+    }
+
+    function checkMorseAnswer() {
+      const userAnswer = document.getElementById('morse-answer').value.toLowerCase().trim();
+      const resultElement = document.getElementById('morse-result');
+
+      if (userAnswer === secretWord) {
+        resultElement.innerHTML = "✅ Умничка! Димка очень благодарен!<br>Мне очень сильно нужна была помощь с этим 😇";
+        resultElement.className = 'riddle-result correct';
+        document.getElementById('next-game3').classList.remove('hidden');
+      } else {
+        morseAttempts++;
+        if (morseAttempts >= 3) {
+          // Показ правильного ответа после 3 попыток (как в старом коде)
+          resultElement.innerHTML = `❌ Не получилось Лизаветка... Правильный ответик:<br><div class="correct-answers">${secretWord}</div>Пропобуй ввести правильно и нажать "проверить ответы" еще раз любимая`;
+          resultElement.className = 'riddle-result incorrect';
+           // После показа правильных ответов, можно разрешить продолжить
+          document.getElementById('next-game3').classList.remove('hidden');
+        } else {
+          resultElement.innerHTML = "❌ Попробуй еще раз родная...<br>💡 Используй подсказку, если нужно!";
+          resultElement.className = 'riddle-result incorrect';
+        }
+      }
+      resultElement.classList.remove('hidden');
+    }
+
+    function completeGames() {
+      // Скрываем секцию игры
+      document.getElementById('game3').style.display = 'none';
+
+      // Показываем финальное сообщение и кнопки
+      document.getElementById('final-section-games').classList.remove('hidden');
+
+      // Скрываем основную кнопку "Назад"
+      document.querySelector('.button-group').style.display = 'none';
+
+      alert('Поздравляю! Ты прошла этот этап! Горжусь тобой!!!');
+      // completeRoom('games');
+      // addToInventory('🗝️ Ключ Игр');
+    }
+
+     // Функция для перезапуска игр
+    function restartGames() {
+        // Скрываем финальную секцию
+        document.getElementById('final-section-games').classList.add('hidden');
+        // Показываем первую игру
+        document.querySelector('.game-section').style.display = '';
+        document.getElementById('game2').classList.add('hidden');
+        document.getElementById('game3').classList.add('hidden');
+        document.querySelector('.button-group').style.display = 'flex'; // Показываем основную кнопку назад
+        // Перезапускаем первую игру
+        startStarGame();
+    }
+
+    // ===== Навигация =====
+    function goBack() {
+      window.location.href = '../lobby.html';
+    }
+
+    function goBackToLobby() {
+        window.location.href = '../lobby.html';
+    }
+
+    // ===== Инициализация =====
+    document.addEventListener('DOMContentLoaded', function () {
+      startStarGame();
+    });
+
+  </script>
+</body>
+</html>

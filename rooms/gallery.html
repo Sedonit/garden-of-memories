@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Галерея Воспоминаний</title>
+  <style>
+    /* ===== Базовые стили ===== */
+    :root {
+      --bg-primary: #e0e7f2; /* Светло-серый */
+      --bg-secondary: #a5b4fc; /* Серо-голубой */
+      --bg-card: #ffffff;
+      --text-primary: #2d3748;
+      --text-secondary: #64748b;
+      --accent-primary: #ff9a9e;
+      --accent-secondary: #a18cd1;
+      --success: #38a169;
+      --border-radius: 16px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      padding: 20px;
+    }
+
+    .screen h1 {
+      color: var(--accent-primary);
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 25px;
+    }
+
+    /* ===== Карточки галереи ===== */
+    .gallery-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+      margin: 30px 0;
+    }
+
+    .memory-card {
+      background: linear-gradient(145deg, #fff9f9, #f8f4f4);
+      border-radius: 15px;
+      padding: 15px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      border: 2px solid var(--accent-primary);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      border-color: var(--accent-secondary);
+    }
+
+    .memory-image {
+      width: 100%;
+      height: 150px;
+      /* object-fit: cover; */
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f0f0f0; /* Цвет фона, если изображение не загрузится */
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .memory-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .memory-title {
+      margin-top: 10px;
+      font-weight: bold;
+      color: var(--accent-primary);
+      font-size: 1.1rem;
+    }
+
+    .memory-description {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .memory-fact {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        background-color: rgba(255, 182, 193, 0.1);
+        padding: 8px;
+        border-radius: 8px;
+        text-align: left;
+    }
+
+    .memory-fact strong {
+        color: var(--accent-secondary);
+    }
+
+    /* ===== Кнопка ===== */
+    .button-group {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-primary);
+      border-radius: 25px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin: 8px;
+    }
+
+    .secondary-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    /* ===== Модальное окно ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border-radius: var(--border-radius);
+      padding: 30px;
+      max-width: 90%;
+      max-height: 90%;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #e91e63;
+      background: none;
+      border: none;
+    }
+
+    .close-modal:hover {
+      color: #d32f2f;
+    }
+
+    .modal-title {
+      color: #e91e63;
+      margin-bottom: 15px;
+    }
+
+    .modal-description {
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .fact-box {
+      background: #e8f5e9;
+      border-left: 4px solid #4caf50;
+      padding: 15px;
+      border-radius: 0 8px 8px 0;
+      margin: 15px 0;
+      text-align: left;
+    }
+
+    .fact-box strong {
+      color: #1b5e20;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      .screen h1 {
+        font-size: 1.7rem;
+      }
+      .gallery-container {
+        grid-template-columns: 1fr;
+      }
+      .memory-card {
+        padding: 10px;
+      }
+      .memory-image {
+        height: 120px;
+      }
+      .memory-title {
+        font-size: 1rem;
+      }
+      .modal-content {
+        max-width: 95%;
+        max-height: 95%;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="screen">
+      <h1>🖼️ Галерея Воспоминушек</h1>
+      <p class="subtitle">Какие то фотографии, какие то лица...<br>В каждом есть что то свое, что то твое ❤</p>
+
+      <div class="gallery-container">
+        <!-- Карточка 1: Чипка -->
+        <div class="memory-card" onclick="showMemoryDetail({
+            title: 'А вот и Чипка!',
+            description: 'Не мог же я его сюда не добавить. Таким красавчиком стал, что прям радует глаз, гордость твоя 🙃',
+            fact: 'Я порой вспоминаю как ты говорила, что он облизывал твою грудь! А я ревновал так то!'
+        })">
+            <div class="memory-image">
+                <img src="../assets/images/chipka.jpg" alt="Чипка" onerror="this.parentElement.innerHTML='Фото Чипки<br><small>(добавь сюда реальное фото)</small>'">
+            </div>
+            <h3 class="memory-title">А вот и Чипка!</h3>
+            <p class="memory-description">Не мог же я его сюда не добавить. Таким красавчиком стал, что прям радует глаз, гордость твоя 🙃</p>
+            <div class="memory-fact">
+                <strong>Милый факт:</strong> Я порой вспоминаю как ты говорила, что он облизывал твою грудь! А я ревновал так то!
+            </div>
+        </div>
+
+        <!-- Карточка 2: Брат -->
+        <div class="memory-card" onclick="showMemoryDetail({
+            title: 'Мое чучело',
+            description: 'Сколько бы лет я его не знал и не видел, он все равно не радует мои глаза настолько, что бы давать ему поиграть с тобой',
+            fact: 'Когда он слышит тебя, то он на восьмом небе от счастья. Такой вот он'
+        })">
+            <div class="memory-image">
+                <img src="../assets/images/brother.jpg" alt="Брат" onerror="this.parentElement.innerHTML='Фото брата<br><small>(добавь сюда реальное фото)</small>'">
+            </div>
+            <h3 class="memory-title">Мое чучело</h3>
+            <p class="memory-description">Сколько бы лет я его не знал и не видел, он все равно не радует мои глаза настолько, что бы давать ему поиграть с тобой</p>
+            <div class="memory-fact">
+                <strong>Милый факт:</strong> Когда он слышит тебя, то он на восьмом небе от счастья. Такой вот он
+            </div>
+        </div>
+
+        <!-- Карточка 3: Она -->
+        <div class="memory-card" onclick="showMemoryDetail({
+            title: 'И ты моя милашка',
+            description: 'Сколько бы я тебя не знал, через что только не проходил с тобой, то все время узнаю что то новое о тебе и мне нравится узнавать о тебе какие то милые или порой даже стыдные факты, которые ты не хочешь мне особо рассказывать, все равно в моих глазах это мило',
+            fact: 'Милый факт говорить еще надо? Ты и так очень милая с любой стороны...'
+        })">
+            <div class="memory-image">
+                <img src="../assets/images/her.jpg" alt="Она" onerror="this.parentElement.innerHTML='Ее фото<br><small>(добавь сюда реальное фото)</small>'">
+            </div>
+            <h3 class="memory-title">И ты моя милашка</h3>
+            <p class="memory-description">Сколько бы я тебя не знал, через что только не проходил с тобой, то все время узнаю что то новое о тебе и мне нравится узнавать о тебе какие то милые или порой даже стыдные факты, которые ты не хочешь мне особо рассказывать, все равно в моих глазах это мило</p>
+            <div class="memory-fact">
+                <strong>Милый факт:</strong> Милый факт говорить еще надо? Ты и так очень милая с любой стороны...
+            </div>
+        </div>
+
+        <!-- Карточка 4: Мы -->
+        <div class="memory-card" onclick="showMemoryDetail({
+            title: 'Ну и как же без меня',
+            description: 'Не знаю что описать еще про себя. Я тот человек который любит одну единственную Лизаветку и проектирует это все ради нее. Я вроде как более менее нормальный, милый как ты говоришь, в чем то наверное оригинальный и в каких то аспектах знаю чем помочь, что для тебя сделать, да и просто порадовать как сейчас. Я не идеальный короче, но стараюсь всеми силами 🙃',
+            fact: 'Лизаветка говорит красивая улыбка, но не знаю, не мне судить ❤'
+        })">
+            <div class="memory-image">
+                <img src="../assets/images/me.jpg" alt="Я" onerror="this.parentElement.innerHTML='Мое фото<br><small>(добавь сюда реальное фото)</small>'">
+            </div>
+            <h3 class="memory-title">Ну и как же без меня</h3>
+            <p class="memory-description">Не знаю что описать еще про себя. Я тот человек который любит одну единственную Лизаветку и проектирует это все ради нее. Я вроде как более менее нормальный, милый как ты говоришь, в чем то наверное оригинальный и в каких то аспектах знаю чем помочь, что для тебя сделать, да и просто порадовать как сейчас. Я не идеальный короче, но стараюсь всеми силами 🙃</p>
+            <div class="memory-fact">
+                <strong>Милый факт:</strong> Лизаветка говорит красивая улыбка, но не знаю, не мне судить ❤
+            </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="secondary-btn" onclick="goBack()">
+          ← Пойдем обратно
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно для подробного просмотра -->
+  <div class="modal" id="detail-modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal()">&times;</span>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-description" id="modal-description"></p>
+      <div class="fact-box">
+        <strong>Милый факт:</strong>
+        <p id="modal-fact"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Показ деталей воспоминания =====
+    function showMemoryDetail(memory) {
+      document.getElementById('modal-title').textContent = memory.title;
+      document.getElementById('modal-description').textContent = memory.description;
+      document.getElementById('modal-fact').textContent = memory.fact;
+      document.getElementById('detail-modal').style.display = 'flex';
+    }
+
+    // ===== Закрытие модального окна =====
+    function closeModal() {
+      document.getElementById('detail-modal').style.display = 'none';
+    }
+
+    // ===== Закрытие модального окна по клику вне его =====
+    window.onclick = function(event) {
+      const modal = document.getElementById('detail-modal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+
+    // ===== Навигация =====
+    function goBack() {
+      window.location.href = '../lobby.html';
+    }
+  </script>
+</body>
+</html>
